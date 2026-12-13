@@ -27,3 +27,28 @@ export function interpolate(template: string, params: any) {
 
   return result;
 }
+
+export type TooltipTemplate = {
+  html?: string;
+  text?: string;
+  style?: string;
+};
+
+export function formatTooltip(
+  tooltip: TooltipTemplate | null | undefined,
+  object: (Record<string, unknown> & { properties?: Record<string, unknown> }) | null | undefined,
+) {
+  if (!tooltip || !object) return null;
+  const template = tooltip.html || tooltip.text;
+  if (!template) return null;
+  const content = interpolate(template, {
+    ...object.properties,
+    ...object,
+  });
+  if (content === null) return null;
+
+  // deck.gl renders html as markup and text as literal text.
+  return tooltip.html
+    ? { html: content, style: tooltip.style }
+    : { text: content, style: tooltip.style };
+}

@@ -44,7 +44,7 @@ import {
 import root from "react-shadow";
 
 import BitmapTileLayer from "./layers/BitmapTileLayer";
-import { interpolate } from "./utils";
+import { formatTooltip, type TooltipTemplate } from "./utils";
 
 import maplibreCss from "maplibre-gl/dist/maplibre-gl.css";
 
@@ -120,7 +120,7 @@ function MapWidget() {
   const [height] = useModelState<number | string>("height");
   const [map_style] = useModelState<string>("map_style");
   const [tooltip] = useModelState<
-    { html?: string; text?: string; style?: string } | null | undefined
+    TooltipTemplate | null | undefined
   >("_tooltip");
 
   const [layers, updateLayers] = useState<any[]>([]);
@@ -169,18 +169,7 @@ function MapWidget() {
         controller={true}
         layers={layers}
         style={{ width: "100%", height: "100%" }}
-        getTooltip={({ object }) => {
-          if (!tooltip || !object) return null;
-          const template = tooltip.html || tooltip.text;
-          if (!template) return null;
-          return {
-            html: interpolate(template, {
-              ...(object.properties || {}),
-              ...object,
-            }),
-            style: tooltip.style,
-          };
-        }}
+        getTooltip={({ object }) => formatTooltip(tooltip, object)}
       >
         <Map
           reuseMaps
