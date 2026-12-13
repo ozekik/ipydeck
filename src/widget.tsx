@@ -5,45 +5,11 @@ import { createRender, useModelState } from "@anywidget/react";
 import Map, { AttributionControl } from "react-map-gl/maplibre";
 
 import { BASEMAP } from "@deck.gl/carto";
-import { _convertFunctions as convertFunctions } from "@deck.gl/json";
 import { DeckGL } from "@deck.gl/react";
-import {
-  // Layer,
-  ArcLayer,
-  BitmapLayer,
-  ColumnLayer,
-  ContourLayer,
-  GeoJsonLayer,
-  GeohashLayer,
-  GridCellLayer,
-  GridLayer,
-  H3ClusterLayer,
-  H3HexagonLayer,
-  HeatmapLayer,
-  HexagonLayer,
-  IconLayer,
-  // _WMSLayer as WMSLayer,
-  LineLayer,
-  MVTLayer,
-  PathLayer,
-  PointCloudLayer,
-  PolygonLayer,
-  QuadkeyLayer,
-  S2Layer,
-  ScatterplotLayer,
-  ScreenGridLayer,
-  SimpleMeshLayer,
-  SolidPolygonLayer,
-  TerrainLayer,
-  TextLayer,
-  Tile3DLayer,
-  TileLayer,
-  TripsLayer,
-} from "deck.gl";
 
 import root from "react-shadow";
 
-import BitmapTileLayer from "./layers/BitmapTileLayer";
+import { deserializeLayers, type SerializedLayer } from "./layers/deserialize";
 import { formatTooltip, type TooltipTemplate } from "./utils";
 
 import maplibreCss from "maplibre-gl/dist/maplibre-gl.css";
@@ -61,61 +27,9 @@ const INITIAL_VIEW_STATE = {
   zoom: 1,
 };
 
-const LAYER_TYPES: { [key: string]: any } = {
-  ArcLayer,
-  BitmapLayer,
-  BitmapTileLayer,
-  ColumnLayer,
-  ContourLayer,
-  GeoJsonLayer,
-  GridCellLayer,
-  GridLayer,
-  H3ClusterLayer,
-  H3HexagonLayer,
-  HeatmapLayer,
-  HexagonLayer,
-  IconLayer,
-  LineLayer,
-  MVTLayer,
-  PathLayer,
-  PointCloudLayer,
-  PolygonLayer,
-  GeohashLayer,
-  QuadkeyLayer,
-  S2Layer,
-  ScatterplotLayer,
-  ScreenGridLayer,
-  SimpleMeshLayer,
-  SolidPolygonLayer,
-  TerrainLayer,
-  TextLayer,
-  TileLayer,
-  Tile3DLayer,
-  TripsLayer,
-};
-
-function deserializeLayer(serializedLayer: any) {
-  const { type, ..._args } = serializedLayer;
-
-  let args = Object.entries(_args).reduce((acc, [key, value]) => {
-    console.log(key, value);
-    return value === null ? acc : { ...acc, [key]: value };
-  }, {});
-
-  args = convertFunctions(args, { configuration: {} } as any);
-
-  console.log("type", type, "args", args);
-
-  // TODO: Custom layer support
-  if (type in LAYER_TYPES) {
-    // TODO: Use CSVLoader for csv data
-    return new LAYER_TYPES[type](args);
-  }
-}
-
 function MapWidget() {
   const [initialViewState] = useModelState<any>("_initial_view_state");
-  const [_layers] = useModelState<any[]>("_layers");
+  const [_layers] = useModelState<SerializedLayer[]>("_layers");
   const [width] = useModelState<number | string>("width");
   const [height] = useModelState<number | string>("height");
   const [map_style] = useModelState<string>("map_style");
@@ -127,27 +41,9 @@ function MapWidget() {
 
   const [_click, setClick] = useModelState<any>("click");
 
-  // useEffect(() => {
-  //   console.log("click", _click);
-  // }, [_click]);
-
   useEffect(() => {
-    const deserialized = _layers.map((layer) => deserializeLayer(layer));
-    // console.log("deserialized", deserialized);
-
-    deserialized.map((layer: any) => {
-      if (layer.props.onClick) {
-        // NOTE: layer.props is read-only
-        layer.onClick = (info: any) => {
-          // const timestamp = new Date().toISOString();
-          // TODO: Add layer information
-          setClick(info.object);
-        };
-      }
-    });
-
-    updateLayers(deserialized);
-  }, [_layers]);
+    updateLayers(deserializeLayers(_layers, setClick));
+  }, [_layers, setClick]);
 
   return (
     <root.div

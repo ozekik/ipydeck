@@ -3,7 +3,7 @@
     "build": "node ./build.mjs",
     "dev": "nodemon --watch src/ --exec \"pnpm run build\" --ext js,json,ts,tsx,css",
     "typecheck": "tsc --noEmit",
-    "test:frontend": "node --test tests/tooltip.test.mjs"
+    "test:frontend": "node --test tests/tooltip.test.mjs tests/layers.test.mjs"
   },
   "type": "module",
   "dependencies": {
