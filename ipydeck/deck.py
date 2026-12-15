@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict
-from logging import getLogger
 from pathlib import Path
-from typing import Dict, List
 
 import anywidget
 import traitlets
@@ -11,9 +8,6 @@ import traitlets
 from .base_map import DefaultBaseMap
 from .layers.base import Layer
 from .view_state import ViewState
-
-logger = getLogger(__name__)
-
 
 class Deck(anywidget.AnyWidget):
     """Interactive deck.gl map widget for Jupyter front ends.
@@ -55,16 +49,6 @@ class Deck(anywidget.AnyWidget):
     # Reactive properties
     click = traitlets.Dict(allow_none=True).tag(sync=True)
 
-    # @traitlets.observe("click")
-    # def _handle_click(self, change):
-    #     print(change)
-
-    # @traitlets.observe("layers")
-    # def _update_layers(self, change):
-    #     # print(change)
-    #     layers = change["new"]
-    #     self._layers = list(map(lambda x: x.serialize(), layers))
-
     def update(self):
         """Recompute the serialized layer payload.
 
@@ -82,17 +66,16 @@ class Deck(anywidget.AnyWidget):
         >>> deck._layers[0]["opacity"]
         0.5
         """
-        self._layers = list(map(lambda x: x.serialize(), self.layers))
+        self._layers = [layer.serialize() for layer in self.layers]
 
     def __init__(
         self,
-        layers: List[Layer] = [],
-        # views=None,
+        layers: list[Layer] | None = None,
         map_style="dark",
-        initial_view_state: ViewState = ViewState(latitude=0, longitude=0, zoom=1),
+        initial_view_state: ViewState | None = None,
         width: int | str = "100%",
         height: int | str = 500,
-        tooltip: Dict | None = None,
+        tooltip: dict | None = None,
         map_provider="carto",
         api_keys=None,
     ):
@@ -120,8 +103,10 @@ class Deck(anywidget.AnyWidget):
             Provider specific API keys. Retained for symmetry with the front
             end even if the Python class does not use the value directly.
         """
+        if initial_view_state is None:
+            initial_view_state = ViewState(latitude=0, longitude=0, zoom=1)
         self.initial_view_state = initial_view_state
-        self.layers = layers
+        self.layers = [] if layers is None else layers
         self.width = width
         self.height = height
         self._tooltip = tooltip
@@ -130,9 +115,6 @@ class Deck(anywidget.AnyWidget):
             map_style = DefaultBaseMap.short_names[map_style]
         self.map_style = map_style
 
-        logger.debug(layers[0].serialize() if layers else "no layers")
-
-        self._initial_view_state = asdict(initial_view_state)
-        self._layers = list(map(lambda x: x.serialize(), layers))
-
+        self._initial_view_state = initial_view_state.serialize()
+        self.update()
         super().__init__()

@@ -30,3 +30,11 @@ def test_deck_update_synchronizes_serialized_layers():
 
     assert deck._layers[0]["id"] == "updated"
     assert deck._layers[0]["type"] == "ScatterplotLayer"
+
+
+def test_default_scene_is_independent():
+    first, second = pdk.Deck(), pdk.Deck()
+    first.layers.append(build_point_layer("first"))
+    first.initial_view_state.zoom = 5
+    assert second.layers == []
+    assert second.initial_view_state.zoom == 1
