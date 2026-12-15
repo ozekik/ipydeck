@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 
 import { createRender, useModelState } from "@anywidget/react";
 
+import type { MapViewState } from "deck.gl";
 import Map, { AttributionControl } from "react-map-gl/maplibre";
 
 import { BASEMAP } from "@deck.gl/carto";
@@ -28,7 +29,7 @@ const INITIAL_VIEW_STATE = {
 };
 
 function MapWidget() {
-  const [initialViewState] = useModelState<any>("_initial_view_state");
+  const [initialViewState] = useModelState<Partial<MapViewState>>("_initial_view_state");
   const [_layers] = useModelState<SerializedLayer[]>("_layers");
   const [width] = useModelState<number | string>("width");
   const [height] = useModelState<number | string>("height");
@@ -37,13 +38,15 @@ function MapWidget() {
     TooltipTemplate | null | undefined
   >("_tooltip");
 
-  const [layers, updateLayers] = useState<any[]>([]);
-
-  const [_click, setClick] = useModelState<any>("click");
-
-  useEffect(() => {
-    updateLayers(deserializeLayers(_layers, setClick));
-  }, [_layers, setClick]);
+  const [, setClick] = useModelState<unknown>("click");
+  const layers = useMemo(
+    () => deserializeLayers(_layers, setClick),
+    [_layers, setClick],
+  );
+  const viewState = useMemo(
+    () => ({ ...INITIAL_VIEW_STATE, ...initialViewState }),
+    [initialViewState],
+  );
 
   return (
     <root.div
@@ -54,13 +57,7 @@ function MapWidget() {
       }}
     >
       <DeckGL
-        initialViewState={
-          ["longitude", "latitude", "zoom"].every((key) =>
-            Object.keys(initialViewState).includes(key),
-          )
-            ? initialViewState
-            : INITIAL_VIEW_STATE
-        }
+        initialViewState={viewState}
         getCursor={() => "default"} // TODO: Make this configurable
         controller={true}
         layers={layers}
@@ -82,11 +79,5 @@ function MapWidget() {
 
 // AFM: https://anywidget.dev/en/afm/
 export default {
-  // initialize({ model }) {
-  //   // Set up shared state or event handlers.
-  //   return () => {
-  //     // Optional: Called when the widget is destroyed.
-  //   };
-  // },
   render: createRender(MapWidget),
 };

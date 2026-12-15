@@ -24,7 +24,6 @@ export default class BitmapTileLayer extends TileLayer {
   };
 
   static _renderSubLayers(props: BitmapTileSubLayerProps) {
-    console.log("renderSubLayers = BitmapLayer");
     const {
       bbox: { west, south, east, north },
     } = props.tile;
