@@ -5,16 +5,11 @@ from dataclasses import KW_ONLY, asdict, dataclass
 from typing import Any
 
 from ipydeck.utils import (
-    has_geo_interface,
+    to_camel,
     is_geopandas_df,
     is_pandas_df,
     records_from_geo_interface,
 )
-
-
-def to_camel(s: str):
-    parts = iter(s.split("_"))
-    return next(parts) + "".join(i.title() for i in parts)
 
 
 @dataclass
@@ -97,8 +92,8 @@ class Layer:
                 data = data.to_dict(orient="records")
             elif is_geopandas_df(data):
                 data = json.loads(data.to_json())
-            elif has_geo_interface(data):
-                data = records_from_geo_interface(data)
+            elif (geo := getattr(data, "__geo_interface__", None)) is not None:
+                data = records_from_geo_interface(geo)
 
         self.data = data
 

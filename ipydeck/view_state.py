@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
+from .utils import to_camel
+
 
 @dataclass
 class ViewState:
@@ -19,9 +21,9 @@ class ViewState:
     """
     longitude: float | None = None
     latitude: float | None = None
-    zoom: int | None = None
-    min_zoom: int | None = None
-    max_zoom: int | None = None
+    zoom: float | None = None
+    min_zoom: float | None = None
+    max_zoom: float | None = None
     pitch: float | None = None
     bearing: float | None = None
 
@@ -34,4 +36,4 @@ class ViewState:
         >>> ViewState(latitude=51.5, longitude=-0.1).serialize()["latitude"]
         51.5
         """
-        return asdict(self)
+        return {to_camel(k): v for k, v in asdict(self).items() if v is not None}
