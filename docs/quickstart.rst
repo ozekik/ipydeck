@@ -64,3 +64,21 @@ payload.
 The :class:`~ipydeck.Layer`, :class:`~ipydeck.ViewState`, and
 :class:`~ipydeck.Deck` API references contain additional options that match the
 underlying `deck.gl <https://deck.gl/>`_ library.
+
+Tooltips
+--------
+
+Set ``pickable=True`` on the layer and pass a template to ``Deck``. For example,
+``tooltip={"text": "{name} ({properties.id})"}`` reads a GeoJSON feature's
+name and ID. Fields on the picked object take precedence over fields in
+``properties``. Missing fields produce empty strings. For bitmap layers,
+use ``{bitmap.pixel}`` for the pixel coordinates.
+
+Use ``text`` for plain text. For formatted labels, supply trusted HTML such as
+``tooltip={"html": "<b>{name}</b>"}``. Values are HTML-escaped for insertion
+into text content. Keep placeholders out of attributes, scripts and styles.
+
+Templates also accept ``${name}`` and simple field choices such as
+``${name ? name : buildingId}``. Arbitrary JavaScript expressions are no
+longer evaluated. Compute more complex labels in Python and include them
+as a field in the layer data.
