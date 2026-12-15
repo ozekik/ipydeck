@@ -65,7 +65,7 @@ function MapWidget() {
         controller={true}
         layers={layers}
         style={{ width: "100%", height: "100%" }}
-        getTooltip={({ object }) => formatTooltip(tooltip, object)}
+        getTooltip={(info) => formatTooltip(tooltip, info)}
       >
         <Map
           reuseMaps

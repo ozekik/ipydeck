@@ -6,7 +6,7 @@ import { formatTooltip } from "../src/utils.ts";
 const feature = { properties: { name: "A < B & C", buildingId: "bldg-1" } };
 
 test("plain-text tooltip stays plain text after interpolation", () => {
-  assert.deepEqual(formatTooltip({ text: "{name}" }, feature), {
+  assert.deepEqual(formatTooltip({ text: "{name}" }, { object: feature }), {
     text: "A < B & C",
     style: undefined,
   });
@@ -14,19 +14,38 @@ test("plain-text tooltip stays plain text after interpolation", () => {
 
 test("explicit HTML tooltip has priority and supports expression interpolation", () => {
   assert.equal(
-    formatTooltip({ html: "<b>${name ? name : buildingId}</b>", text: "fallback" }, feature).html,
-    "<b>A < B & C</b>",
+    formatTooltip({ html: "<b>${name ? name : buildingId}</b>", text: "fallback" }, { object: feature }).html,
+    "<b>A &lt; B &amp; C</b>",
   );
   assert.equal(
     formatTooltip(
       { html: "<b>${name ? name : buildingId}</b>" },
-      { properties: { name: null, buildingId: "bldg-1" } },
+      { object: { properties: { name: null, buildingId: "bldg-1" } } },
     ).html,
     "<b>bldg-1</b>",
   );
 });
 
 test("no tooltip is returned without a pick or a template", () => {
-  assert.equal(formatTooltip({ text: "label" }, null), null);
-  assert.equal(formatTooltip({}, feature), null);
+  assert.equal(formatTooltip({ text: "label" }, { object: null }), null);
+  assert.equal(formatTooltip({}, { object: feature }), null);
+});
+
+test("look up own fields once, including reserved words and nested paths", () => {
+  const object = { class: "{name}", properties: { name: "A" }, n: 0 };
+  assert.equal(
+    formatTooltip({ text: "{class} {properties.name} {n} {toString}" }, { object }).text,
+    "{name} A 0 ",
+  );
+});
+
+test("expressions cannot call JavaScript", () => {
+  assert.equal(formatTooltip({ text: "${Math.random()}" }, { object: feature }).text, "");
+});
+
+test("bitmap picks work without an object", () => {
+  assert.equal(
+    formatTooltip({ text: "Pixel: {bitmap.pixel}" }, { bitmap: { pixel: [3, 4] } }).text,
+    "Pixel: 3,4",
+  );
 });
