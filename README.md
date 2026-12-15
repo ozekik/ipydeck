@@ -21,6 +21,10 @@ pip install ipydeck
 uv add ipydeck
 ```
 
+To build the documentation locally, run `pnpm install --frozen-lockfile` and `pnpm run build` to prepare the widget.
+Then run `uv run --group docs task docs-build` to generate `_build/html/`
+or `uv run --group docs task docs-watch` for a live preview.
+
 ## Usage
 
 From <https://deck.gl/playground>:

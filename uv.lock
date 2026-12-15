@@ -1094,14 +1094,17 @@ dependencies = [
 dev = [
     { name = "geopandas" },
     { name = "ipywidgets" },
-    { name = "jupyter-sphinx" },
     { name = "jupyterlab" },
     { name = "jupyterlab-widgets" },
     { name = "matplotlib" },
-    { name = "myst-parser" },
     { name = "pyarrow" },
     { name = "pyogrio" },
     { name = "sidecar" },
+    { name = "watchfiles" },
+]
+docs = [
+    { name = "jupyter-sphinx" },
+    { name = "myst-parser" },
     { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
     { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
@@ -1109,7 +1112,6 @@ dev = [
     { name = "sphinx-book-theme" },
     { name = "sphinx-copybutton" },
     { name = "taskipy" },
-    { name = "watchfiles" },
 ]
 test = [
     { name = "coverage" },
@@ -1124,20 +1126,22 @@ requires-dist = [{ name = "anywidget", specifier = ">=0.9.13,<0.12" }]
 dev = [
     { name = "geopandas", specifier = ">=1.0.0,<2" },
     { name = "ipywidgets", specifier = ">=8.1.2,<9" },
-    { name = "jupyter-sphinx", specifier = ">=0.5.3" },
     { name = "jupyterlab", specifier = ">=4.0.9,<5" },
     { name = "jupyterlab-widgets", specifier = ">=3.0.10,<4" },
     { name = "matplotlib", specifier = ">=3.8.2,<4" },
-    { name = "myst-parser", specifier = ">=4.0.1" },
     { name = "pyarrow", specifier = ">=17.0.0" },
     { name = "pyogrio", specifier = ">=0.7.2,<1" },
     { name = "sidecar", specifier = ">=0.8.1,<0.9" },
+    { name = "watchfiles", specifier = ">=1.1.1,<2" },
+]
+docs = [
+    { name = "jupyter-sphinx", specifier = ">=0.5.3" },
+    { name = "myst-parser", specifier = ">=4.0.1" },
     { name = "sphinx", specifier = ">=8.1.3" },
     { name = "sphinx-autobuild", specifier = ">=2024.10.3" },
     { name = "sphinx-book-theme", specifier = ">=1.1.3" },
     { name = "sphinx-copybutton", specifier = ">=0.5.2" },
     { name = "taskipy", specifier = ">=1.14.1" },
-    { name = "watchfiles", specifier = ">=1.1.1,<2" },
 ]
 test = [
     { name = "coverage", extras = ["toml"], specifier = ">=7.4.4,<8" },
