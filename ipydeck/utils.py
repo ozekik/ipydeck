@@ -34,8 +34,13 @@ def to_camel(key: str) -> str:
     return first + "".join(part[:1].upper() + part[1:] for part in rest)
 
 
-def records_from_geo_interface(geo):
+def has_geo_interface(obj):
+    return hasattr(obj, "__geo_interface__")
+
+
+def records_from_geo_interface(data):
     """Flatten features without modifying the source properties."""
+    geo = getattr(data, "__geo_interface__", data)
     match geo.get("type"):
         case "FeatureCollection":
             features = geo["features"]

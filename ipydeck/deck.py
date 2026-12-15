@@ -9,6 +9,7 @@ from .base_map import DefaultBaseMap
 from .layers.base import Layer
 from .view_state import ViewState
 
+
 class Deck(anywidget.AnyWidget):
     """Interactive deck.gl map widget for Jupyter front ends.
 
