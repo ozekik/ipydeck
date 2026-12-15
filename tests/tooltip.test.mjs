@@ -39,8 +39,19 @@ test("look up own fields once, including reserved words and nested paths", () =>
   );
 });
 
-test("expressions cannot call JavaScript", () => {
-  assert.equal(formatTooltip({ text: "${Math.random()}" }, { object: feature }).text, "");
+test("JavaScript expressions are enabled by default and can include nested braces", () => {
+  const object = { class: "A", "item-count": 3 };
+  const text = "{class} ${[item_count].map(x => ({v: x * 2}))[0].v}";
+  assert.equal(formatTooltip({ text }, { object }).text, "A 6");
+});
+
+test("allow_js false only substitutes fields and never runs expressions", () => {
+  let calls = 0;
+  const object = { name: "A", run: () => ++calls };
+  const text = "{name} ${name} ${run()}";
+  assert.equal(formatTooltip({ text, allow_js: false }, { object }).text, "A A ");
+  assert.equal(calls, 0);
+  assert.equal(formatTooltip({ text, allow_js: true }, { object }).text, "A A 1");
 });
 
 test("bitmap picks work without an object", () => {

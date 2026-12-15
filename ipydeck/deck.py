@@ -96,7 +96,9 @@ class Deck(anywidget.AnyWidget):
         height
             Widget height expressed in pixels.
         tooltip
-            Mapping passed straight through to deck.gl's tooltip handler.
+            Template mapping with text or html. JavaScript expressions run
+            by default. Set ``allow_js=False`` in the mapping for field-only
+            substitution and use text for untrusted templates.
         map_provider
             Map tile provider identifier; stored for compatibility with the
             JavaScript side even though it is not consumed directly in Python.

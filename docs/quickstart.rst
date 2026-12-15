@@ -78,7 +78,11 @@ Use ``text`` for plain text. For formatted labels, supply trusted HTML such as
 ``tooltip={"html": "<b>{name}</b>"}``. Values are HTML-escaped for insertion
 into text content. Keep placeholders out of attributes, scripts and styles.
 
-Templates also accept ``${name}`` and simple field choices such as
-``${name ? name : buildingId}``. Arbitrary JavaScript expressions are no
-longer evaluated. Compute more complex labels in Python and include them
-as a field in the layer data.
+JavaScript expressions in ``${...}`` run in the browser by default. For
+example, ``tooltip={"text": "${height.toFixed(1)} m"}`` formats a number.
+Only use this mode with templates you trust.
+
+To disable JavaScript evaluation, use
+``tooltip={"text": "{name}", "allow_js": False}``. In this mode both
+``{name}`` and ``${name}`` look up fields only. For untrusted templates,
+use this setting together with ``text``. It does not sanitize HTML markup.

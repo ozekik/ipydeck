@@ -38,3 +38,8 @@ def test_default_scene_is_independent():
     first.initial_view_state.zoom = 5
     assert second.layers == []
     assert second.initial_view_state.zoom == 1
+
+
+def test_tooltip_can_disable_javascript():
+    deck = pdk.Deck(tooltip={"text": "{name}", "allow_js": False})
+    assert deck.get_state("_tooltip")["_tooltip"]["allow_js"] is False
