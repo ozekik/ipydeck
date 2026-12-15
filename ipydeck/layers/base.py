@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import KW_ONLY, asdict, dataclass
 from typing import Any
 
 from ipydeck.utils import (
@@ -38,6 +38,7 @@ class Layer:
     type: str
     data: Any | None = None
     id: str | None = None
+    _: KW_ONLY
     visible: bool | None = None
     pickable: bool | None = None
     opacity: float | None = None
@@ -77,6 +78,19 @@ class Layer:
         **kwargs
             Additional properties that are passed through to deck.gl unchanged.
         """
+        self.type = type
+        self.id = id
+        self.data = data
+        self.visible = visible
+        self.pickable = pickable
+        self.opacity = opacity
+        self.on_click = on_click
+        self.__post_init__()
+        self._kwargs = kwargs
+
+    def __post_init__(self):
+        self._kwargs = {}
+        data = self.data
         if data is not None:
             if is_pandas_df(data):
                 # NOTE: This doesn't work for GeoJSON, but could be useful for other formats
@@ -86,14 +100,7 @@ class Layer:
             elif has_geo_interface(data):
                 data = records_from_geo_interface(data)
 
-        self.type = type
-        self.id = id
         self.data = data
-        self.visible = visible
-        self.pickable = pickable
-        self.opacity = opacity
-        self.on_click = on_click
-        self._kwargs = kwargs
 
     def serialize(self):
         """Return a JSON-serializable representation of the layer.
